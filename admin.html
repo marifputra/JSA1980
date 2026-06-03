@@ -1,0 +1,19 @@
+<!doctype html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Admin JSA</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="topbar"><div class="brand"><div class="logo">JSA</div><div><b>Dashboard Admin</b><span>Jaya Sakti Abadi</span></div></div><nav><a href="index.html">Lihat Web</a></nav></header>
+<section class="admin-wrap">
+  <div id="loginBox" class="panel"><h1>Login Admin</h1><input id="username" placeholder="Username"><input id="password" type="password" placeholder="Password"><button class="btn full" onclick="login()">Login</button><p class="hint">Demo: admin / admin123</p></div>
+  <div id="dashboard" class="hidden">
+    <div class="section-head"><h1>Kelola Produk</h1><button class="btn danger" onclick="logout()">Logout</button></div>
+    <div class="panel form-grid">
+      <input id="pName" placeholder="Nama produk">
+      <input id="pCategory" placeholder="Kategori, contoh: Tepung">
+      <input id="pSub" placeholder="Sub kategori, contoh: Terigu">
+      <input id="pRetail" type="number" placeholder="Harga eceran">
+      <input id="pWholesale" type="number" placeholder="Harga grosir">
+      <input id="pStock" type="number" placeholder="Stok">
+      <input id="pImage" placeholder="URL gambar opsional">
+      <button class="btn" onclick="saveProduct()">Tambah Produk</button>
+    </div>
+    <div class="panel"><h2>Daftar Produk</h2><div id="adminList"></div></div>
+  </div>
+</section><script src="app.js"></script></body></html>

@@ -1,0 +1,30 @@
+const seed=[
+{id:1,name:'Tepung Terigu Segitiga 1kg',category:'Tepung',sub:'Terigu',retail:14000,wholesale:12800,stock:120,img:'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?q=80&w=600'},
+{id:2,name:'Tepung Tapioka 500g',category:'Tepung',sub:'Tapioka',retail:9000,wholesale:8200,stock:90,img:'https://images.unsplash.com/photo-1607478900766-efe13248b125?q=80&w=600'},
+{id:3,name:'Beras Premium 5kg',category:'Sembako',sub:'Beras',retail:72000,wholesale:68000,stock:70,img:'https://images.unsplash.com/photo-1586201375761-83865001e31c?q=80&w=600'},
+{id:4,name:'Gula Pasir 1kg',category:'Sembako',sub:'Gula',retail:17500,wholesale:16500,stock:85,img:'https://images.unsplash.com/photo-1581441363689-1f3c3c414635?q=80&w=600'},
+{id:5,name:'Minyak Goreng 1L',category:'Sembako',sub:'Minyak',retail:18500,wholesale:17500,stock:110,img:'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?q=80&w=600'},
+{id:6,name:'Mie Instan Dus',category:'Makanan',sub:'Mie Instan',retail:118000,wholesale:112000,stock:42,img:'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?q=80&w=600'},
+{id:7,name:'Air Mineral 600ml Dus',category:'Minuman',sub:'Air Mineral',retail:42000,wholesale:39000,stock:55,img:'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=600'},
+{id:8,name:'Biskuit Kaleng',category:'Snack',sub:'Biskuit',retail:48000,wholesale:45000,stock:35,img:'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?q=80&w=600'}
+];
+const rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+const getProducts=()=>JSON.parse(localStorage.getItem('jsa_products')||'null')||seed;
+const setProducts=p=>localStorage.setItem('jsa_products',JSON.stringify(p));
+let cart=JSON.parse(localStorage.getItem('jsa_cart')||'[]'), active='Semua';
+function init(){if(!localStorage.getItem('jsa_products'))setProducts(seed); renderProducts(); renderCart(); if(location.pathname.includes('admin')){ if(localStorage.getItem('jsa_admin')==='1') showDash(); }}
+function renderProducts(){const grid=document.getElementById('productGrid'); if(!grid)return; const q=(document.getElementById('search')?.value||'').toLowerCase(); const products=getProducts(); const cats=['Semua',...new Set(products.map(p=>p.category))]; document.getElementById('filters').innerHTML=cats.map(c=>`<button class="chip ${active===c?'active':''}" onclick="active='${c}';renderProducts()">${c}</button>`).join(''); const list=products.filter(p=>(active==='Semua'||p.category===active)&&(`${p.name} ${p.category} ${p.sub}`.toLowerCase().includes(q))); grid.innerHTML=list.map(p=>`<div class="product"><img src="${p.img||''}" onerror="this.style.display='none'"><p class="muted">${p.category} • ${p.sub}</p><h3>${p.name}</h3><p class="muted">Stok: ${p.stock}</p><div class="price"><span>Eceran<br><b>${rp(p.retail)}</b></span><span>Grosir<br><b>${rp(p.wholesale)}</b></span></div><button class="btn full" onclick="addCart(${p.id})">Tambah</button></div>`).join('')||'<p>Produk tidak ditemukan.</p>'; document.getElementById('search').oninput=renderProducts;}
+function addCart(id){const p=getProducts().find(x=>x.id===id); const item=cart.find(x=>x.id===id); if(item)item.qty++; else cart.push({...p,qty:1}); saveCart();}
+function saveCart(){localStorage.setItem('jsa_cart',JSON.stringify(cart));renderCart();}
+function renderCart(){const box=document.getElementById('cartItems'); const total=cart.reduce((s,i)=>s+i.retail*i.qty,0); const points=Math.floor(total/10000); const preview=document.getElementById('cartPreview'); if(preview)preview.textContent=rp(total); if(!box)return; box.innerHTML=cart.map(i=>`<div class="cart-item"><span>${i.name}<br><small>${i.qty} x ${rp(i.retail)}</small></span><button onclick="removeCart(${i.id})">-</button></div>`).join('')||'<p class="muted">Keranjang masih kosong.</p>'; document.getElementById('total').textContent=rp(total); document.getElementById('points').textContent=points;}
+function removeCart(id){cart=cart.map(i=>i.id===id?{...i,qty:i.qty-1}:i).filter(i=>i.qty>0);saveCart();}
+function clearCart(){cart=[];saveCart();}
+function checkout(){const name=document.getElementById('buyerName').value||'Pelanggan'; const lines=cart.map(i=>`- ${i.name} x${i.qty} = ${rp(i.retail*i.qty)}`).join('%0A'); const total=cart.reduce((s,i)=>s+i.retail*i.qty,0); location.href=`https://wa.me/?text=Halo JSA, saya ${name} ingin pesan:%0A${lines}%0A%0ATotal: ${rp(total)}`;}
+function login(){if(username.value==='admin'&&password.value==='admin123'){localStorage.setItem('jsa_admin','1');showDash()}else alert('Login salah')}
+function logout(){localStorage.removeItem('jsa_admin');location.reload()}
+function showDash(){document.getElementById('loginBox')?.classList.add('hidden');document.getElementById('dashboard')?.classList.remove('hidden');renderAdmin();}
+function renderAdmin(){const list=document.getElementById('adminList'); if(!list)return; list.innerHTML=getProducts().map(p=>`<div class="admin-row"><div><b>${p.name}</b><br><small>${p.category} / ${p.sub} • ${rp(p.retail)} • Stok ${p.stock}</small></div><button onclick="editProduct(${p.id})">Edit</button><button onclick="deleteProduct(${p.id})">Hapus</button></div>`).join('');}
+function saveProduct(){const p=getProducts(); const obj={id:Date.now(),name:pName.value,category:pCategory.value,sub:pSub.value,retail:+pRetail.value,wholesale:+pWholesale.value,stock:+pStock.value,img:pImage.value}; if(!obj.name||!obj.category)return alert('Nama dan kategori wajib diisi'); p.push(obj);setProducts(p);['pName','pCategory','pSub','pRetail','pWholesale','pStock','pImage'].forEach(id=>document.getElementById(id).value='');renderAdmin();}
+function deleteProduct(id){setProducts(getProducts().filter(p=>p.id!==id));renderAdmin();}
+function editProduct(id){const ps=getProducts(); const p=ps.find(x=>x.id===id); const name=prompt('Nama produk',p.name); if(!name)return; p.name=name; p.category=prompt('Kategori',p.category)||p.category; p.sub=prompt('Sub kategori',p.sub)||p.sub; p.retail=+prompt('Harga eceran',p.retail)||p.retail; p.wholesale=+prompt('Harga grosir',p.wholesale)||p.wholesale; p.stock=+prompt('Stok',p.stock)||p.stock; setProducts(ps);renderAdmin();}
+init();
